@@ -512,33 +512,398 @@ elif page == 'Lịch nghĩa vụ thuế':
 # ------------------------- LAW LIBRARY -------------------------
 elif page == 'Thư viện pháp luật':
     header('Tax Law Intelligence','Danh mục văn bản thuế Việt Nam được rà soát đến ngày 02/12/2026. Mở nguồn chính thức để đọc toàn văn và kiểm tra hiệu lực.')
-    legal_path = os.path.join(APP_DIR, 'data', 'legal_sources.json')
-    if os.path.exists(legal_path):
-        with open(legal_path, 'r', encoding='utf-8') as f:
-            legal_data = json.load(f)
-        docs = legal_data.get('documents', [])
-        st.info('Mốc rà soát: 02/12/2026. Đây là chỉ mục văn bản và liên kết nguồn, không phải toàn văn của mọi sắc thuế.')
-        groups = ['Tất cả'] + sorted({x.get('group','Khác') for x in docs})
-        group = st.selectbox('Lọc theo nhóm pháp luật', groups)
-        keyword = st.text_input('Tìm theo tên, số hiệu hoặc nội dung')
-        filtered = docs
-        if group != 'Tất cả':
-            filtered = [x for x in filtered if x.get('group') == group]
-        if keyword.strip():
-            q = keyword.casefold().strip()
-            filtered = [x for x in filtered if q in ' '.join(str(x.get(k,'')) for k in ['title','number','scope','issuer']).casefold()]
-        st.metric('Số văn bản trong danh mục', len(filtered))
-        for item in filtered:
-            with st.expander(f"{item.get('number','')} · {item.get('title','')}"):
-                st.write(f"**Loại văn bản:** {item.get('document_type','')}")
-                st.write(f"**Cơ quan ban hành:** {item.get('issuer','')}")
-                st.write(f"**Ngày ban hành:** {item.get('issued_date','')}")
-                st.write(f"**Hiệu lực / mốc áp dụng:** {item.get('effective_date','')}")
-                st.write(f"**Phạm vi:** {item.get('scope','')}")
-                st.warning(item.get('application_note',''))
-                st.link_button('Mở văn bản tại nguồn chính thức', item.get('official_url','#'))
-    else:
-        st.error('Không tìm thấy data/legal_sources.json. Hãy giải nén đầy đủ bộ TAXVERSE.')
+    # Legal register được nhúng trong app.py để dự án chỉ cần 3 tệp.
+    legal_data = json.loads(r'''{
+  "as_of": "2026-12-02",
+  "jurisdiction": "Việt Nam",
+  "documents": [
+    {
+      "id": "law_01",
+      "group": "Quản lý thuế",
+      "title": "VBHN 162/2026/VBHN-LQ-VPQH – Luật Quản lý thuế",
+      "number": "162/2026/VBHN-LQ-VPQH",
+      "document_type": "Văn bản hợp nhất",
+      "issuer": "Văn phòng Quốc hội",
+      "issued_date": "2026-09-29",
+      "effective_date": "2026-07-01; hợp nhất ban hành 29/09/2026",
+      "official_url": "https://vanban.chinhphu.vn/?docid=219878&pageid=27160",
+      "scope": "Văn bản hợp nhất Luật Quản lý thuế.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_02",
+      "group": "Quản lý thuế",
+      "title": "Luật Quản lý thuế 108/2025/QH15",
+      "number": "108/2025/QH15",
+      "document_type": "Luật",
+      "issuer": "Quốc hội",
+      "issued_date": "2025-12-10",
+      "effective_date": "2026-07-01",
+      "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=216541&orggroupid=1&pageid=27160",
+      "scope": "Khung pháp lý quản lý thuế.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_03",
+      "group": "Quản lý thuế",
+      "title": "Nghị định 252/2026/NĐ-CP – hướng dẫn Luật Quản lý thuế",
+      "number": "252/2026/NĐ-CP",
+      "document_type": "Nghị định",
+      "issuer": "Chính phủ",
+      "issued_date": "2026-06-30",
+      "effective_date": "2026-07-01",
+      "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=218690&pageid=27160&typegroupid=4",
+      "scope": "Quy định chi tiết Luật Quản lý thuế.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_04",
+      "group": "Quản lý thuế",
+      "title": "Thông tư 89/2026/TT-BTC – hướng dẫn Luật Quản lý thuế",
+      "number": "89/2026/TT-BTC",
+      "document_type": "Thông tư",
+      "issuer": "Bộ Tài chính",
+      "issued_date": "2026-06-30",
+      "effective_date": "2026-07-01",
+      "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=218974&orggroupid=4&pageid=27160",
+      "scope": "Hướng dẫn một số nội dung của Luật Quản lý thuế và Nghị định 252.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_05",
+      "group": "TNCN",
+      "title": "Luật Thuế thu nhập cá nhân 109/2025/QH15",
+      "number": "109/2025/QH15",
+      "document_type": "Luật",
+      "issuer": "Quốc hội",
+      "issued_date": "2025-12-10",
+      "effective_date": "2026-07-01; tiền lương và kinh doanh của cá nhân cư trú áp dụng từ kỳ 2026",
+      "official_url": "https://vanban.chinhphu.vn/?docid=216495&pageid=27160",
+      "scope": "Thu nhập chịu thuế, miễn giảm thuế và căn cứ tính TNCN.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_06",
+      "group": "TNCN",
+      "title": "Nghị định 253/2026/NĐ-CP – hướng dẫn Luật TNCN",
+      "number": "253/2026/NĐ-CP",
+      "document_type": "Nghị định",
+      "issuer": "Chính phủ",
+      "issued_date": "2026-06-30",
+      "effective_date": "2026-07-01",
+      "official_url": "https://vanban.chinhphu.vn/?docid=218684&pageid=27160&typegroupid=4",
+      "scope": "Chi tiết người nộp thuế, thu nhập chịu thuế/miễn thuế, tính thuế, khấu trừ và quyết toán.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_07",
+      "group": "TNCN",
+      "title": "Thông tư 87/2026/TT-BTC – hướng dẫn TNCN",
+      "number": "87/2026/TT-BTC",
+      "document_type": "Thông tư",
+      "issuer": "Bộ Tài chính",
+      "issued_date": "2026-06-30",
+      "effective_date": "2026-07-01",
+      "official_url": "https://vanban.chinhphu.vn/?docid=218772&pageid=27160",
+      "scope": "Hướng dẫn Luật TNCN và Nghị định 253.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_08",
+      "group": "GTGT",
+      "title": "Luật Thuế GTGT 48/2024/QH15",
+      "number": "48/2024/QH15",
+      "document_type": "Luật",
+      "issuer": "Quốc hội",
+      "issued_date": "2024-11-26",
+      "effective_date": "2025-07-01",
+      "official_url": "https://vanban.chinhphu.vn/?docid=212476&orggroupid=1&pageid=27160",
+      "scope": "Đối tượng chịu/không chịu thuế, căn cứ, khấu trừ và hoàn thuế GTGT.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_09",
+      "group": "GTGT",
+      "title": "VBHN 114/VBHN-VPQH – Luật Thuế GTGT",
+      "number": "114/VBHN-VPQH",
+      "document_type": "Văn bản hợp nhất",
+      "issuer": "Văn phòng Quốc hội",
+      "issued_date": "2026-05-20",
+      "effective_date": "Hợp nhất các sửa đổi được ghi nhận đến 20/05/2026",
+      "official_url": "https://xaydungchinhsach.chinhphu.vn/van-ban-hop-nhat-114-vbhn-vpqh-hop-nhat-luat-thue-gia-tri-gia-tang-119260605094756577.htm",
+      "scope": "Văn bản hợp nhất Luật GTGT; phải kiểm tra văn bản sau ngày hợp nhất.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_10",
+      "group": "GTGT",
+      "title": "Nghị định 181/2025/NĐ-CP – hướng dẫn Luật GTGT",
+      "number": "181/2025/NĐ-CP",
+      "document_type": "Nghị định",
+      "issuer": "Chính phủ",
+      "issued_date": "2025-07-01",
+      "effective_date": "2025-07-01",
+      "official_url": "https://vanban.chinhphu.vn/?docid=214336&pageid=27160",
+      "scope": "Quy định chi tiết thi hành một số điều của Luật GTGT.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_11",
+      "group": "TNDN",
+      "title": "Luật Thuế TNDN 67/2025/QH15",
+      "number": "67/2025/QH15",
+      "document_type": "Luật",
+      "issuer": "Quốc hội",
+      "issued_date": "2025-06-14",
+      "effective_date": "2025-10-01",
+      "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=214607&pageid=27160&typegroup=",
+      "scope": "Thu nhập chịu thuế, căn cứ tính, thuế suất và ưu đãi TNDN.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_12",
+      "group": "TNDN",
+      "title": "VBHN 113/VBHN-VPQH – Luật Thuế TNDN",
+      "number": "113/VBHN-VPQH",
+      "document_type": "Văn bản hợp nhất",
+      "issuer": "Văn phòng Quốc hội",
+      "issued_date": "2026-05-20",
+      "effective_date": "Hợp nhất đến 20/05/2026",
+      "official_url": "https://vanban.chinhphu.vn/?classid=2629&docid=218265&pageid=27160",
+      "scope": "Văn bản hợp nhất Luật TNDN; kiểm tra văn bản mới hơn sau ngày hợp nhất.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_13",
+      "group": "TNDN",
+      "title": "Nghị định 320/2025/NĐ-CP – hướng dẫn Luật TNDN",
+      "number": "320/2025/NĐ-CP",
+      "document_type": "Nghị định",
+      "issuer": "Chính phủ",
+      "issued_date": "2025-12-15",
+      "effective_date": "2025-12-15",
+      "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=216219&orggroupid=2&pageid=27160",
+      "scope": "Quy định chi tiết và biện pháp thi hành Luật TNDN.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_14",
+      "group": "TNDN",
+      "title": "Thông tư 20/2026/TT-BTC – hướng dẫn Luật TNDN",
+      "number": "20/2026/TT-BTC",
+      "document_type": "Thông tư",
+      "issuer": "Bộ Tài chính",
+      "issued_date": "2026-03-12",
+      "effective_date": "2026-03-12",
+      "official_url": "https://vanban.chinhphu.vn/?docid=217191&pageid=27160&typegroupid=6",
+      "scope": "Hướng dẫn một số điều của Luật TNDN và Nghị định 320.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_15",
+      "group": "TTĐB",
+      "title": "Luật Thuế TTĐB 66/2025/QH15",
+      "number": "66/2025/QH15",
+      "document_type": "Luật",
+      "issuer": "Quốc hội",
+      "issued_date": "2025-06-14",
+      "effective_date": "2026-01-01",
+      "official_url": "https://vanban.chinhphu.vn/?docid=214598&pageid=27160",
+      "scope": "Đối tượng, căn cứ tính và biểu thuế TTĐB.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_16",
+      "group": "TTĐB",
+      "title": "Nghị định 360/2025/NĐ-CP – hướng dẫn Luật TTĐB",
+      "number": "360/2025/NĐ-CP",
+      "document_type": "Nghị định",
+      "issuer": "Chính phủ",
+      "issued_date": "2025-12-31",
+      "effective_date": "2026-01-01",
+      "official_url": "https://vanban.chinhphu.vn/?docid=216390&pageid=27160",
+      "scope": "Quy định chi tiết thi hành Luật TTĐB.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_17",
+      "group": "TTĐB",
+      "title": "Nghị quyết 45/2026/NQ-CP – thuế TTĐB đối với xăng",
+      "number": "45/2026/NQ-CP",
+      "document_type": "Nghị quyết",
+      "issuer": "Chính phủ",
+      "issued_date": "2026-10-31",
+      "effective_date": "2026-11-01",
+      "official_url": "https://vanban.chinhphu.vn/?docid=220165&pageid=27160",
+      "scope": "Quy định chuyên biệt về thuế TTĐB đối với xăng.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_18",
+      "group": "Xuất nhập khẩu",
+      "title": "VBHN 96/VBHN-VPQH – Luật Thuế xuất khẩu, nhập khẩu",
+      "number": "96/VBHN-VPQH",
+      "document_type": "Văn bản hợp nhất",
+      "issuer": "Văn phòng Quốc hội",
+      "issued_date": "2026-03-31",
+      "effective_date": "Hợp nhất đến 31/03/2026",
+      "official_url": "https://vanban.chinhphu.vn/?classid=0&docid=217395&pageid=27160",
+      "scope": "Luật thuế xuất nhập khẩu hợp nhất; mức cụ thể phụ thuộc mã HS, xuất xứ, FTA và biểu thuế.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_19",
+      "group": "Xuất nhập khẩu",
+      "title": "Luật Thuế xuất khẩu, thuế nhập khẩu 107/2016/QH13",
+      "number": "107/2016/QH13",
+      "document_type": "Luật",
+      "issuer": "Quốc hội",
+      "issued_date": "2016-04-06",
+      "effective_date": "2016-09-01",
+      "official_url": "https://vanban.chinhphu.vn/?docid=184599&pageid=27160",
+      "scope": "Khung pháp lý thuế xuất khẩu, nhập khẩu.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_20",
+      "group": "BVMT",
+      "title": "Luật Thuế bảo vệ môi trường 57/2010/QH12",
+      "number": "57/2010/QH12",
+      "document_type": "Luật",
+      "issuer": "Quốc hội",
+      "issued_date": "2010-11-15",
+      "effective_date": "2012-01-01",
+      "official_url": "https://vanban.chinhphu.vn/?docid=98568&pageid=27160",
+      "scope": "Đối tượng, căn cứ tính và khung thuế BVMT; phải tra mức tuyệt đối tại ngày phát sinh.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_21",
+      "group": "Tài nguyên",
+      "title": "Luật Thuế tài nguyên 45/2009/QH12",
+      "number": "45/2009/QH12",
+      "document_type": "Luật",
+      "issuer": "Quốc hội",
+      "issued_date": "2009-12-04",
+      "effective_date": "2010-07-01",
+      "official_url": "https://vanban.chinhphu.vn/?docid=92487&pageid=27160",
+      "scope": "Đối tượng, giá tính thuế, sản lượng và thuế suất tài nguyên.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_22",
+      "group": "Đất phi nông nghiệp",
+      "title": "Luật Thuế sử dụng đất phi nông nghiệp 48/2010/QH12",
+      "number": "48/2010/QH12",
+      "document_type": "Luật",
+      "issuer": "Quốc hội",
+      "issued_date": "2010-06-28",
+      "effective_date": "2012-01-01",
+      "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=96038&pageid=27160&typegroupid=3",
+      "scope": "Đối tượng, căn cứ tính, thuế suất và miễn giảm; giá đất/hạn mức cần tra theo địa phương.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_23",
+      "group": "Đất nông nghiệp",
+      "title": "Luật Thuế sử dụng đất nông nghiệp 23/L/CTN",
+      "number": "23/L/CTN",
+      "document_type": "Luật",
+      "issuer": "Quốc hội",
+      "issued_date": "1993-07-24",
+      "effective_date": "Cần kiểm tra chính sách miễn, giảm và thời hạn áp dụng",
+      "official_url": "https://vanban.chinhphu.vn/?docid=1811&pageid=27160",
+      "scope": "Khung pháp lý thuế sử dụng đất nông nghiệp; không mặc định phát sinh nghĩa vụ.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_24",
+      "group": "Hộ kinh doanh",
+      "title": "VBHN 25/2026/VBHN-NĐ-BTC – chính sách thuế hộ/cá nhân kinh doanh",
+      "number": "25/2026/VBHN-NĐ-BTC",
+      "document_type": "Văn bản hợp nhất",
+      "issuer": "Bộ Tài chính",
+      "issued_date": "2026-08-13",
+      "effective_date": "Ban hành 13/08/2026",
+      "official_url": "https://vanban.chinhphu.vn/?classid=0&docid=219194&pageid=27160",
+      "scope": "Chính sách thuế và quản lý thuế đối với hộ kinh doanh, cá nhân kinh doanh.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_25",
+      "group": "Giảm thuế",
+      "title": "Nghị quyết 43/2026/QH16 – giảm thuế TNCN và TNDN",
+      "number": "43/2026/QH16",
+      "document_type": "Nghị quyết",
+      "issuer": "Quốc hội",
+      "issued_date": "2026-08-24",
+      "effective_date": "2026-08-24",
+      "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=219330&orggroupid=1&pageid=27160",
+      "scope": "Chính sách giảm thuế theo phạm vi nghị quyết; đọc cùng Nghị định 398.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_26",
+      "group": "Giảm thuế",
+      "title": "Nghị định 398/2026/NĐ-CP – hướng dẫn Nghị quyết 43",
+      "number": "398/2026/NĐ-CP",
+      "document_type": "Nghị định",
+      "issuer": "Chính phủ",
+      "issued_date": "2026-10-29",
+      "effective_date": "2026-10-29",
+      "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=220138&orggroupid=2&pageid=27160",
+      "scope": "Quy định chi tiết giảm thuế TNCN và TNDN; phải xác minh đối tượng và điều kiện.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_27",
+      "group": "Sửa đổi nhiều luật",
+      "title": "Luật 09/2026/QH16 – sửa đổi bốn luật thuế",
+      "number": "09/2026/QH16",
+      "document_type": "Luật sửa đổi",
+      "issuer": "Quốc hội",
+      "issued_date": "2026-04-24",
+      "effective_date": "2026-04-24; Điều 1, 2, 3 có hiệu lực từ 2026-01-01",
+      "official_url": "https://vanban.chinhphu.vn/?docid=218095&pageid=27160",
+      "scope": "Sửa đổi Luật TNCN, GTGT, TNDN và TTĐB; phải xem hiệu lực từng điều.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    },
+    {
+      "id": "law_28",
+      "group": "Rà soát hiệu lực",
+      "title": "Thông tư 110/2026/TT-BTC – bãi bỏ một số văn bản thuế cũ",
+      "number": "110/2026/TT-BTC",
+      "document_type": "Thông tư",
+      "issuer": "Bộ Tài chính",
+      "issued_date": "2026-07-28",
+      "effective_date": "2026-09-12",
+      "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=219049&pageid=27160&typegroupid=6",
+      "scope": "Bãi bỏ 22 thông tư và 03 quyết định trong lĩnh vực thuế; xem toàn văn để biết danh mục.",
+      "application_note": "Xác minh toàn văn, tình trạng hiệu lực, sửa đổi/bãi bỏ, điều khoản chuyển tiếp và hồ sơ thực tế trước khi áp dụng."
+    }
+  ]
+}''')
+    docs = legal_data.get('documents', [])
+    st.info('Mốc rà soát: 02/12/2026. Đây là chỉ mục văn bản và liên kết nguồn, không phải toàn văn của mọi sắc thuế.')
+    groups = ['Tất cả'] + sorted({x.get('group','Khác') for x in docs})
+    group = st.selectbox('Lọc theo nhóm pháp luật', groups)
+    keyword = st.text_input('Tìm theo tên, số hiệu hoặc nội dung')
+    filtered = docs
+    if group != 'Tất cả':
+        filtered = [x for x in filtered if x.get('group') == group]
+    if keyword.strip():
+        q = keyword.casefold().strip()
+        filtered = [x for x in filtered if q in ' '.join(str(x.get(k,'')) for k in ['title','number','scope','issuer']).casefold()]
+    st.metric('Số văn bản trong danh mục', len(filtered))
+    for item in filtered:
+        with st.expander(f"{item.get('number','')} · {item.get('title','')}"):
+            st.write(f"**Loại văn bản:** {item.get('document_type','')}")
+            st.write(f"**Cơ quan ban hành:** {item.get('issuer','')}")
+            st.write(f"**Ngày ban hành:** {item.get('issued_date','')}")
+            st.write(f"**Hiệu lực / mốc áp dụng:** {item.get('effective_date','')}")
+            st.write(f"**Phạm vi:** {item.get('scope','')}")
+            st.warning(item.get('application_note',''))
+            st.link_button('Mở văn bản tại nguồn chính thức', item.get('official_url','#'))
     st.markdown('---')
     st.markdown('### Nguyên tắc áp dụng văn bản')
     st.markdown('''
