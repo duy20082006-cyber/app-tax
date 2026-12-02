@@ -60,16 +60,143 @@ PIT_2026_ANNUAL = [(120_000_000,.05),(360_000_000,.10),(720_000_000,.20),(1_200_
 # ------------------------- STYLE -------------------------
 st.markdown('''<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-html,body,[class*="css"]{font-family:Inter,sans-serif} .stApp{background:#0b1220;color:#e8eef7}
-[data-testid="stSidebar"]{background:#101d30;border-right:1px solid #26364b}
-.hero{background:linear-gradient(120deg,#10263b,#124e59 65%,#92713c);padding:28px 30px;border:1px solid #31566a;border-radius:18px;margin-bottom:22px}
-.hero h1{font-size:36px;color:#fff;font-weight:800;margin:0}.hero p{color:#d3e5ec;margin:8px 0 0}
-.kicker{color:#64d4c6;font-size:12px;font-weight:800;letter-spacing:2px}
-.panel{background:#111e30;border:1px solid #263b52;border-radius:14px;padding:18px}
-.small{color:#9db0c5;font-size:13px}.stButton>button{background:#167c82;color:white;border:0;border-radius:9px;font-weight:700}
-.stButton>button:hover{background:#1d999d;color:white}.stTabs [data-baseweb="tab"]{color:#c9d6e5}
-[data-testid="stMetric"]{background:#111e30;border:1px solid #263b52;padding:14px;border-radius:12px}
-[data-testid="stDataFrame"]{border:1px solid #263b52;border-radius:10px}
+
+/* GLOBAL CONTRAST */
+:root {
+    --tv-bg: #080f1d;
+    --tv-surface: #111f33;
+    --tv-surface-2: #172941;
+    --tv-border: #304761;
+    --tv-text: #f3f7fc;
+    --tv-muted: #bdcadd;
+    --tv-accent: #63dfd0;
+}
+html, body, [class*="css"], [data-testid="stAppViewContainer"] {
+    font-family: Inter, sans-serif !important;
+}
+.stApp {
+    background: var(--tv-bg) !important;
+    color: var(--tv-text) !important;
+}
+/* All normal text on dark canvas */
+.stApp p, .stApp li, .stApp label, .stApp span,
+.stApp div, .stApp small, .stApp summary,
+.stApp [data-testid="stMarkdownContainer"] {
+    color: inherit;
+}
+.stApp h1, .stApp h2, .stApp h3, .stApp h4,
+.stApp h5, .stApp h6 {
+    color: #f7faff !important;
+    font-weight: 700 !important;
+}
+.stApp p, .stApp li {
+    color: #e0e8f3;
+}
+.stApp [data-testid="stCaptionContainer"],
+.stApp .stCaption, .stApp small {
+    color: var(--tv-muted) !important;
+}
+/* Sidebar: fix near-black labels and captions */
+[data-testid="stSidebar"] {
+    background: #101e32 !important;
+    border-right: 1px solid #304761 !important;
+}
+[data-testid="stSidebar"] * {
+    color: #e8eff8 !important;
+}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+    color: #b9c8da !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label p {
+    color: #e8eff8 !important;
+    font-weight: 500;
+}
+[data-testid="stSidebar"] hr {
+    border-color: #42566f !important;
+}
+/* Hero */
+.hero {
+    background: linear-gradient(120deg,#102d46 0%,#12606a 65%,#8b7041 100%);
+    padding: 28px 30px;
+    border: 1px solid #3d7181;
+    border-radius: 18px;
+    margin-bottom: 22px;
+}
+.hero h1 {font-size:36px;color:#ffffff !important;font-weight:800;margin:0}
+.hero p {color:#f0f7fb !important;margin:8px 0 0}
+.kicker {color:#83f0df !important;font-size:12px;font-weight:800;letter-spacing:2px}
+.panel {background:#111f33;border:1px solid #304761;border-radius:14px;padding:18px}
+.small {color:#bdcadd !important;font-size:13px}
+/* Buttons */
+.stButton>button, .stDownloadButton>button, .stFormSubmitButton>button {
+    background:#087f83 !important;
+    color:#ffffff !important;
+    border:1px solid #28aaa6 !important;
+    border-radius:9px;
+    font-weight:700;
+}
+.stButton>button:hover, .stDownloadButton>button:hover,
+.stFormSubmitButton>button:hover {
+    background:#0b9997 !important;
+    color:#ffffff !important;
+    border-color:#63dfd0 !important;
+}
+/* Tabs */
+.stTabs [data-baseweb="tab"] {color:#dce7f4 !important}
+.stTabs [aria-selected="true"] {color:#79eadb !important}
+/* Metrics: fix dark text on dark cards */
+[data-testid="stMetric"] {
+    background:#14243a !important;
+    border:1px solid #304761 !important;
+    padding:14px;
+    border-radius:12px;
+}
+[data-testid="stMetric"] label,
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] p {
+    color:#c7d5e6 !important;
+}
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] div,
+[data-testid="stMetricDelta"] {
+    color:#ffffff !important;
+}
+/* Inputs and dropdowns */
+.stTextInput input, .stNumberInput input, .stDateInput input,
+.stTimeInput input, .stTextArea textarea,
+[data-baseweb="select"] > div,
+[data-baseweb="input"] > div {
+    background:#172941 !important;
+    color:#f5f8fc !important;
+    border-color:#49617d !important;
+}
+[data-baseweb="select"] *, [data-baseweb="popover"] *,
+[data-baseweb="menu"] * {
+    color:#172337 !important;
+}
+.stRadio label, .stCheckbox label, .stSelectbox label,
+.stNumberInput label, .stTextInput label, .stTextArea label,
+.stDateInput label, .stMultiSelect label {
+    color:#e7eef8 !important;
+}
+input::placeholder, textarea::placeholder {
+    color:#aebdd0 !important;
+}
+/* Alerts: readable, not overly pale */
+[data-testid="stAlert"] {
+    border-radius:10px;
+}
+[data-testid="stAlert"] p, [data-testid="stAlert"] li {
+    color:#18314b !important;
+}
+/* Data tables */
+[data-testid="stDataFrame"] {
+    border:1px solid #304761;
+    border-radius:10px;
+}
+[data-testid="stDataFrame"] * {color:#e9f0f8}
+hr {border-color:#40536b !important}
+a {color:#75e4d8 !important}
 </style>''', unsafe_allow_html=True)
 
 # ------------------------- SIDEBAR -------------------------
